@@ -7,6 +7,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from config import BOT_TOKEN, PORT, validate_config
 from db import init_db, close_db
 from handlers_user import router as user_router
+from handlers_bottom import router as bottom_router, FakeCallbackAnswerMiddleware
 from middlewares import ThrottlingMiddleware, ForceJoinMiddleware, BlacklistMiddleware
 from handlers_payment import router as payment_router
 from handlers_admin import router as admin_router
@@ -59,6 +60,7 @@ async def main():
     # This bot uses long polling; remove any stale Telegram webhook while preserving queued updates.
     # PhonePe callbacks use the separate FastAPI route and are unaffected.
     await bot.delete_webhook(drop_pending_updates=False)
+    bot.session.middleware(FakeCallbackAnswerMiddleware())
     dp=Dispatcher(storage=MemoryStorage())
     dp.message.middleware(ThrottlingMiddleware())
     dp.callback_query.middleware(ThrottlingMiddleware())
@@ -70,6 +72,7 @@ async def main():
     dp.include_router(user_admin_router)
     dp.include_router(wallet_router)
     dp.include_router(payment_router)
+    dp.include_router(bottom_router)
     dp.include_router(user_router)
     tasks=[
       asyncio.create_task(run_single_poller(dp, bot),name="telegram-polling"),
