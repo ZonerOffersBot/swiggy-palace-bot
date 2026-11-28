@@ -1,7 +1,7 @@
 import logging
 from aiogram import Router, F, Bot
 from aiogram.filters import CommandStart, Command
-from aiogram.types import Message, CallbackQuery, ReplyKeyboardRemove
+from aiogram.types import Message, CallbackQuery
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.utils.keyboard import InlineKeyboardBuilder, InlineKeyboardMarkup
@@ -9,6 +9,7 @@ from aiogram.types import InlineKeyboardButton
 from config import EVENT_NAME, EVENT_DATE, VENUE, TICKET_PRICE_INR, TICKET_PRICE_STARS
 from db import db
 from menu_art import user_menu_photo
+from handlers_bottom import bottom_panel
 from utils import get_setting, get_all_admin_ids
 
 log = logging.getLogger(__name__)
@@ -34,8 +35,7 @@ async def build_home_kb():
 @router.message(CommandStart())
 async def start(msg: Message, state: FSMContext):
     await state.clear()
-    # Clear any stale persistent reply keyboard left by an older bot version.
-    await msg.answer("⌨️ Menu updated.", reply_markup=ReplyKeyboardRemove())
+    await msg.answer("⌨️ Menu ready 👇", reply_markup=bottom_panel())
     user = msg.from_user
     await db().execute(
         """INSERT INTO users(telegram_id, username, first_name, full_name)
