@@ -65,7 +65,8 @@ async def bottom_button(message: Message, bot: Bot, dispatcher):
     await dispatcher.feed_update(
         bot, Update(update_id=0, callback_query=callback)
     )
-    try:
-        await placeholder.delete()
-    except Exception:
-        log.debug("Could not remove reply-keyboard callback placeholder", exc_info=True)
+    if key != "buy":
+        try:
+            await placeholder.delete()
+        except Exception:
+            log.debug("Could not remove reply-keyboard callback placeholder", exc_info=True)
